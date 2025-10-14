@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Palabras un poco confusas</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <style>
+      :root {
+        --bg: #fffaf0;
+        --accent: #ff9900;
+        --btn: #ffd700;
+        --option: #e6e6ff;
+        --muted: #6b6b6b;
+        --card: #fff;
+        --border: #e6e0d6;
+        --progress-fill: #ffd700;
+        --max-width: 980px;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        font-family: "Segoe UI", system-ui, Arial;
+        color: #222;
+        background: var(--bg);
+        -webkit-font-smoothing: antialiased;
+      }
+      .wrap {
+        max-width: var(--max-width);
+        margin: 18px auto;
+        padding: 16px;
+        border-radius: 12px;
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.96),
+          rgba(255, 255, 245, 0.96)
+        );
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.06);
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      h1 {
+        margin: 0;
+        font-size: clamp(1.1rem, 2.2vw, 1.5rem);
+      }
+      .lead {
+        margin: 6px 0 0;
+        color: var(--muted);
+        font-size: clamp(0.9rem, 1.6vw, 1rem);
+      }
+      .card {
+        margin-top: 14px;
+        padding: 16px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        text-align: center;
+      }
+      .word {
+        font-size: clamp(2rem, 6vw, 3.2rem);
+        font-weight: 900;
+        color: #222;
+        margin: 8px 0;
+        text-transform: none;
+      }
+      .controls {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+        align-items: center;
+        margin-top: 12px;
+        flex-wrap: wrap;
+      }
+      .option {
+        min-width: 64px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        border: 2px solid #444;
+        background: var(--option);
+        font-weight: 900;
+        cursor: pointer;
+        font-size: clamp(1rem, 2vw, 1.1rem);
+      }
+      .option.disabled {
+        opacity: 0.45;
+        pointer-events: none;
+      }
+      .option.selected {
+        outline: 4px solid rgba(51, 153, 255, 0.14);
+        transform: translateY(-3px);
+      }
+      .option.correct {
+        outline: 4px solid rgba(34, 197, 94, 0.16);
+      }
+      .option.wrong {
+        outline: 4px solid rgba(255, 99, 71, 0.12);
+      }
+      .feedback {
+        min-height: 56px;
+        margin-top: 12px;
+        color: var(--muted);
+        font-weight: 700;
+        text-align: center;
+      }
+      .meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 14px;
+        gap: 12px;
+        flex-wrap: wrap;
+        color: var(--muted);
+      }
+      .progress-wrap {
+        width: 100%;
+        background: rgba(255, 243, 196, 0.9);
+        border-radius: 999px;
+        padding: 6px;
+        margin-top: 14px;
+      }
+      .progress {
+        height: 12px;
+        background: rgba(0, 0, 0, 0.04);
+        border-radius: 999px;
+        overflow: hidden;
+      }
+      .fill {
+        height: 100%;
+        width: 0;
+        background: linear-gradient(90deg, var(--progress-fill), #ffd54a);
+        transition: width 600ms;
+      }
+      footer {
+        margin-top: 18px;
+      }
+      .footer-card {
+        padding: 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: #fcfbf8;
+        text-align: center;
+      }
+      .footer-links {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin-top: 8px;
+      }
+      .small {
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+      button.icon-btn {
+        background: #fff;
+        border: 1px solid #eee;
+        padding: 8px 10px;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      /* Modal registro */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.35);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 60;
+      }
+      .modal {
+        background: #fff;
+        border-radius: 12px;
+        max-width: 720px;
+        width: 100%;
+        max-height: 80vh;
+        overflow: auto;
+        padding: 16px;
+        border: 1px solid #eee;
+      }
+      .reg-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 12px;
+      }
+      .reg-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px;
+        border-radius: 8px;
+        border: 1px solid #f0f0f0;
+        background: #fafafa;
+      }
+      .tag-correct {
+        color: #166534;
+        font-weight: 800;
+      }
+      .tag-wrong {
+        color: #9a3412;
+        font-weight: 800;
+      }
+      @media (max-width: 420px) {
+        .option {
+          min-width: 56px;
+          padding: 10px 8px;
+        }
+        .word {
+          font-size: clamp(1.6rem, 9vw, 2.6rem);
+        }
+      }
+      /* special footer styling to center and match your provided block */
+      .special-footer {
+        margin-top: 18px;
+        padding: 18px;
+        border-radius: 10px;
+        background: #fcfbf8;
+        border: 1px solid #eee;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        text-align: center;
+      }
+      .jos-icons {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+      }
+      .icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        background: #fff;
+        border: 1px solid #eee;
+        color: inherit;
+        text-decoration: none;
+      }
+      .footer-links p {
+        margin: 6px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      class="wrap"
+      role="main"
+      aria-label="Lecturas que Brillan — Audio y Footer"
+    >
+      <header>
+        <div>
+          <h5></h5>
+          <h1>📖 Palabras para practicar</h1>
+          <div class="lead">
+            Elige la letra inicial correcta entre p-d-q-b. Seleccionando entre
+            los cuadros abajo de la palabra en grande y en negrita.
+          </div>
+        </div>
+        <div
+          style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap"
+        >
+          <button id="btn-register" class="icon-btn" title="Ver registro">
+            📋 Ver registro
+          </button>
+          <button id="btn-reset" class="icon-btn" title="Reiniciar">
+            🔁 Reiniciar
+          </button>
+        </div>
+      </header>
+
+      <section class="card" aria-live="polite" aria-labelledby="word-label">
+        <div id="word-label" class="word" role="heading" aria-level="2">
+          Pelota
+        </div>
+
+        <div class="controls" role="group" aria-label="Opciones de letras">
+          <button class="option" id="opt-p" aria-label="Letra P">p</button>
+          <button class="option" id="opt-d" aria-label="Letra D">d</button>
+          <button class="option" id="opt-q" aria-label="Letra Q">q</button>
+          <button class="option" id="opt-b" aria-label="Letra B">b</button>
+        </div>
+
+        <div
+          class="feedback"
+          id="feedback"
+          role="status"
+          aria-live="polite"
+        ></div>
+
+        <div class="meta">
+          <div id="score" class="small">Puntaje: 0 / 0</div>
+          <div id="progress-text" class="small">Preguntas: 0 / 0</div>
+        </div>
+
+        <div
+          class="progress-wrap"
+          aria-hidden="false"
+          aria-label="Progreso de la sesión"
+        >
+          <div
+            class="progress"
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+          >
+            <div class="fill" id="progress-fill"></div>
+          </div>
+        </div>
+
+        <div
+          style="
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 12px;
+          "
+        >
+          <button id="btn-next" class="icon-btn" disabled>➡️ Siguiente</button>
+          <button id="btn-read" class="icon-btn">🔊 Escuchar</button>
+        </div>
+      </section>
+
+      <footer>
+        <div
+          class="footer-card"
+          role="contentinfo"
+          aria-label="Footer principal"
+        >
+          <!-- YOUR BEST FOOTER INTEGRATED -->
+          <div class="special-footer" id="jos-footer">
+            <div>
+              <div class="small">
+                Universidad Fidélitas. Introducción a la neurociencia.
+                Estudiantes: María del Mar Alvarado Montero, Samantha Tatiana
+                Brenes Saborío y Josué Brenes Vargas. Introducción a los
+                trastornos neurológicos, traumatismos craneoencefálicos y
+                enfermedades vasculares cerebrales. Profesora, Lea Jeannette
+                Pérez Zambrana
+              </div>
+              <div class="credit">Designed by: Josbrevar07.</div>
+            </div>
+
+            <div class="jos-icons" aria-label="Redes sociales">
+              <!-- Inline SVG icons kept minimal and accessible -->
+              <a
+                class="icon"
+                href="https://walink.co/341b8e"
+                target="_blank"
+                aria-label="WhatsApp"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  fill="currentColor"
+                  viewBox="0 0 16 16"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.73.73 0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.916.81 2.049c.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232"
+                  />
+                </svg>
+              </a>
+
+              <a
+                class="icon"
+                href="https://www.instagram.com/josbrevar07/"
+                target="_blank"
+                aria-label="Instagram"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  fill="currentColor"
+                  viewBox="0 0 16 16"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M8 0C5.829 0 5.556.01 4.703.048 3.85.088 3.269.222 2.76.42a3.9 3.9 0 0 0-1.417.923A3.9 3.9 0 0 0 .42 2.76C.222 3.268.087 3.85.048 4.7.01 5.555 0 5.827 0 8.001c0 2.172.01 2.444.048 3.297.04.852.174 1.433.372 1.942.205.526.478.972.923 1.417.444.445.89.719 1.416.923.51.198 1.09.333 1.942.372C5.555 15.99 5.827 16 8 16s2.444-.01 3.298-.048c.851-.04 1.434-.174 1.943-.372a3.9 3.9 0 0 0 1.416-.923c.445-.445.718-.891.923-1.417.197-.509.332-1.09.372-1.942C15.99 10.445 16 10.173 16 8s-.01-2.445-.048-3.299c-.04-.851-.175-1.433-.372-1.941a3.9 3.9 0 0 0-.923-1.417A3.9 3.9 0 0 0 13.24.42c-.51-.198-1.092-.333-1.943-.372C10.443.01 10.172 0 7.998 0zm-.717 1.442h.718c2.136 0 2.389.007 3.232.046.78.035 1.204.166 1.486.275.373.145.64.319.92.599s.453.546.598.92c.11.281.24.705.275 1.485.039.843.047 1.096.047 3.231s-.008 2.389-.047 3.232c-.035.78-.166 1.203-.275 1.485a2.5 2.5 0 0 1-.599.919c-.28.28-.546.453-.92.598-.28.11-.704.24-1.485.276-.843.038-1.096.047-3.232.047s-2.39-.009-3.233-.047c-.78-.036-1.203-.166-1.485-.276a2.5 2.5 0 0 1-.92-.598 2.5 2.5 0 0 1-.6-.92c-.109-.281-.24-.705-.275-1.485-.038-.843-.046-1.096-.046-3.233s.008-2.388.046-3.231c.036-.78.166-1.204.276-1.486.145-.373.319-.64.599-.92s.546-.453.92-.598c.282-.11.705-.24 1.485-.276.738-.034 1.024-.044 2.515-.045zm4.988 1.328a.96.96 0 1 0 0 1.92.96.96 0 0 0 0-1.92m-4.27 1.122a4.109 4.109 0 1 0 0 8.217 4.109 4.109 0 0 0 0-8.217m0 1.441a2.667 2.667 0 1 1 0 5.334 2.667 2.667 0 0 1 0-5.334"
+                  />
+                </svg>
+              </a>
+
+              <a
+                class="icon"
+                href="https://www.facebook.com/josue.brenesvargas"
+                target="_blank"
+                aria-label="Facebook"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  fill="currentColor"
+                  viewBox="0 0 16 16"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M8 0C3.58 0 0 3.58 0 8c0 3.93 2.86 7.19 6.58 7.88v-5.57H4.69V8h1.89V6.24c0-1.87 1.1-2.89 2.78-2.89.81 0 1.66.15 1.66.15v1.83h-.94c-.93 0-1.22.58-1.22 1.17V8h2.08l-.33 2.31H8.87v5.57C12.14 15.19 16 11.93 16 8c0-4.42-3.58-8-8-8z"
+                  />
+                </svg>
+              </a>
+
+              <a
+                class="icon"
+                href="https://www.youtube.com/@josbrevar0773"
+                target="_blank"
+                aria-label="YouTube"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  fill="currentColor"
+                  viewBox="0 0 16 16"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M8.051 1.999h.089c.822.003 4.987.033 6.11.335a2.01 2.01 0 0 1 1.415 1.42c.101.38.172.883.22 1.402l.01.104.022.26.008.104c.065.914.073 1.77.074 1.957v.075c-.001.194-.01 1.108-.082 2.06l-.008.105-.009.104c-.05.572-.124 1.14-.235 1.558a2.01 2.01 0 0 1-1.415 1.42c-1.16.312-5.569.334-6.18.335h-.142c-.309 0-1.587-.006-2.927-.052l-.17-.006-.087-.004-.171-.007-.171-.007c-1.11-.049-2.167-.128-2.654-.26a2.01 2.01 0 0 1-1.415-1.419c-.111-.417-.185-.986-.235-1.558L.09 9.82l-.008-.104A31 31 0 0 1 0 7.68v-.123c.002-.215.01-.958.064-1.778l.007-.103.003-.052.008-.104.022-.26.01-.104c.048-.519.119-1.023.22-1.402a2.01 2.01 0 0 1 1.415-1.42c.487-.13 1.544-.21 2.654-.26l.17-.007.172-.006.086-.003.171-.007A100 100 0 0 1 7.858 2zM6.4 5.209v4.818l4.157-2.408z"
+                  />
+                </svg>
+              </a>
+
+              <a
+                class="icon"
+                href="https://josbrevar07.github.io/blog_del_profe_josue_2.0/"
+                target="_blank"
+                aria-label="Blog"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  fill="currentColor"
+                  viewBox="0 0 16 16"
+                  aria-hidden="true"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M16 8a8 8 0 0 1-7.022 7.94l1.902-7.098a3 3 0 0 0 .05-1.492A3 3 0 0 0 10.237 6h5.511A8 8 0 0 1 16 8M0 8a8 8 0 0 0 7.927 8l1.426-5.321a3 3 0 0 1-.723.255 3 3 0 0 1-1.743-.147 3 3 0 0 1-1.043-.7L.633 4.876A8 8 0 0 0 0 8m5.004-.167L1.108 3.936A8.003 8.003 0 0 1 15.418 5H8.066a3 3 0 0 0-1.252.243 2.99 2.99 0 0 0-1.81 2.59M8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4"
+                  />
+                </svg>
+              </a>
+            </div>
+
+            <div class="footer-links" aria-label="Enlaces">
+              <p>
+                <a
+                  href="https://clases-de-manejo-personalizadas.com/"
+                  target="_blank"
+                  >Clases de manejo personalizadas, página web.</a
+                >
+              </p>
+              <p>
+                <a
+                  href="https://josbrevar07.github.io/servicio_de_impresiones/"
+                  target="_blank"
+                  >Servicio de impresiones a domicilio, página web.</a
+                >
+              </p>
+              <p>
+                <a
+                  href="https://josbrevar07.github.io/learning_any_language/"
+                  target="_blank"
+                  >Learning Any Language, página web.</a
+                >
+              </p>
+              <p>
+                <a href="https://www.ivettenutricionista.com/" target="_blank"
+                  >Consultorio de Nutrición, página web.</a
+                >
+              </p>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <div id="modal" style="display: none"></div>
+
+    <script>
+      // Bank (keeps the 45 words as before)
+      const bank = [
+        { word: "pelota", correct: "p" },
+        { word: "pan", correct: "p" },
+        { word: "perro", correct: "p" },
+        { word: "pato", correct: "p" },
+        { word: "peluche", correct: "p" },
+        { word: "papá", correct: "p" },
+        { word: "papa", correct: "p" },
+        { word: "plato", correct: "p" },
+        { word: "pescado", correct: "p" },
+        { word: "puerta", correct: "p" },
+        { word: "pijama", correct: "p" },
+        { word: "pincel", correct: "p" },
+        { word: "dedo", correct: "d" },
+        { word: "dama", correct: "d" },
+        { word: "día", correct: "d" },
+        { word: "dulce", correct: "d" },
+        { word: "durazno", correct: "d" },
+        { word: "diente", correct: "d" },
+        { word: "domo", correct: "d" },
+        { word: "dardo", correct: "d" },
+        { word: "ducha", correct: "d" },
+        { word: "dado", correct: "d" },
+        { word: "dragón", correct: "d" },
+        { word: "queso", correct: "q" },
+        { word: "quince", correct: "q" },
+        { word: "quinto", correct: "q" },
+        { word: "quieto", correct: "q" },
+        { word: "querer", correct: "q" },
+        { word: "quebrado", correct: "q" },
+        { word: "quiosco", correct: "q" },
+        { word: "quimera", correct: "q" },
+        { word: "química", correct: "q" },
+        { word: "quinoa", correct: "q" },
+        { word: "quitar", correct: "q" },
+        { word: "bola", correct: "b" },
+        { word: "bebé", correct: "b" },
+        { word: "barco", correct: "b" },
+        { word: "boca", correct: "b" },
+        { word: "bosque", correct: "b" },
+        { word: "burro", correct: "b" },
+        { word: "botella", correct: "b" },
+        { word: "bicicleta", correct: "b" },
+        { word: "brisa", correct: "b" },
+        { word: "buque", correct: "b" },
+        { word: "buzo", correct: "b" },
+      ];
+
+      // Messages (only Spanish), used for speech and feedback
+      const positiveMessages = [
+        "¡Excelente! Tu oído brilla como el sol.",
+        "¡Bien hecho! Sigue así, aprendiz reluciente.",
+        "¡Perfecto! Estás afinando tu voz interior.",
+        "¡Bravo! Esa respuesta merece un aplauso.",
+      ];
+      const encouragingMessages = [
+        "Casi — intenta otra vez con calma.",
+        "Buen intento — observa la palabra y vuelve a probar.",
+        "No te rindas, la próxima será brillante.",
+        "Respira; fíjate en la palabra y prueba una vez más.",
+      ];
+
+      // State & registry
+      let pool = [],
+        current = null,
+        score = 0,
+        shown = 0;
+      const registry = [];
+
+      // Refs
+      const wordEl = document.getElementById("word-label");
+      const opts = {
+        p: document.getElementById("opt-p"),
+        d: document.getElementById("opt-d"),
+        q: document.getElementById("opt-q"),
+        b: document.getElementById("opt-b"),
+      };
+      const feedbackEl = document.getElementById("feedback");
+      const scoreEl = document.getElementById("score");
+      const progressText = document.getElementById("progress-text");
+      const progressFill = document.getElementById("progress-fill");
+      const btnNext = document.getElementById("btn-next");
+      const btnRead = document.getElementById("btn-read");
+      const btnReset = document.getElementById("btn-reset");
+      const btnRegister = document.getElementById("btn-register");
+      const modalRoot = document.getElementById("modal");
+
+      function shuffle(a) {
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+      }
+      function pickRandom(a) {
+        return a[Math.floor(Math.random() * a.length)];
+      }
+      function capitalize(word) {
+        if (!word) return word;
+        return word.charAt(0).toUpperCase() + word.slice(1);
+      }
+
+      function resetPool() {
+        pool = bank.map((x, i) => ({ ...x, id: i }));
+        shuffle(pool);
+        score = 0;
+        shown = 0;
+        registry.length = 0;
+        updateUI();
+        btnNext.disabled = true;
+        feedbackEl.textContent = "";
+        clearOptionStates();
+        updateProgressBar();
+      }
+
+      function clearOptionStates() {
+        Object.values(opts).forEach((n) =>
+          n.classList.remove("disabled", "selected", "correct", "wrong")
+        );
+      }
+
+      function loadNext() {
+        clearOptionStates();
+        if (pool.length === 0) {
+          finishSession();
+          return;
+        }
+        current = pool.pop();
+        shown++;
+        wordEl.textContent = capitalize(current.word);
+        feedbackEl.textContent = "";
+        btnNext.disabled = true;
+        updateUI();
+        speak(current.word);
+      }
+
+      function select(letter, node) {
+        Object.values(opts).forEach((n) => n.classList.add("disabled"));
+        Object.values(opts).forEach((n) => n.classList.remove("selected"));
+        node.classList.add("selected");
+        const time = Date.now();
+        const initialCorrect = current.correct;
+        // determine correctness by normalized comparison (handles accents)
+        const isCorrect = letter === initialCorrect;
+        // record attempt (will update ok if reinserted logic changes)
+        registry.push({
+          word: current.word,
+          chosen: letter,
+          correct: initialCorrect,
+          ok: isCorrect,
+          time,
+        });
+        // choose spoken message
+        const msg = isCorrect
+          ? pickRandom(positiveMessages)
+          : pickRandom(encouragingMessages);
+        // after brief pause show correct/wrong visuals, speak message
+        setTimeout(() => {
+          node.classList.remove("selected");
+          if (isCorrect) {
+            node.classList.add("correct");
+            score++;
+          } else {
+            node.classList.add("wrong");
+            const correctNode = opts[initialCorrect];
+            if (correctNode) correctNode.classList.add("correct");
+            pool.unshift(current); // reinsert for practice
+          }
+          feedbackEl.textContent = `${
+            isCorrect ? "✅ Correcto." : "❌ Incorrecto."
+          } Elegiste '${letter}'. Respuesta: '${initialCorrect}'. ${msg}`;
+          speak(msg);
+          updateUI();
+          btnNext.disabled = false;
+          updateProgressBar();
+        }, 320);
+      }
+
+      function updateUI() {
+        scoreEl.textContent = `Puntaje: ${score} / ${shown}`;
+        progressText.textContent = `Preguntas: ${shown} / ${bank.length}`;
+      }
+      function updateProgressBar() {
+        const percent = Math.round((shown / bank.length) * 100);
+        progressFill.style.width = percent + "%";
+        const prog = document.querySelector(".progress");
+        if (prog) prog.setAttribute("aria-valuenow", percent);
+        if (percent === 100) {
+          progressFill.style.boxShadow = "0 0 18px rgba(255,215,0,0.9)";
+          setTimeout(() => {
+            progressFill.style.boxShadow = "";
+          }, 1400);
+        }
+      }
+      function finishSession() {
+        wordEl.textContent = "Sesión terminada — buen trabajo.";
+        feedbackEl.textContent = `Has contestado ${score} de ${shown} correctamente.`;
+        Object.values(opts).forEach((n) => n.classList.add("disabled"));
+        btnNext.disabled = true;
+        updateProgressBar();
+      }
+
+      function speak(text) {
+        if (!("speechSynthesis" in window)) return;
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "es-ES";
+        u.rate = 0.98;
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(u);
+      }
+
+      // Registro modal
+      function openRegister() {
+        const total = registry.length;
+        const correctCount = registry.filter((r) => r.ok).length;
+        const grouped = registry
+          .map(
+            (r, i) =>
+              `<div class="reg-item"><div style="flex:1;text-align:left"><strong>${capitalize(
+                r.word
+              )}</strong><div style="color:var(--muted);font-size:0.9rem">Elegiste: ${
+                r.chosen
+              } · Correcta: ${
+                r.correct
+              }</div></div><div style="min-width:88px;text-align:right">${
+                r.ok
+                  ? `<span class="tag-correct">ACIERTO</span>`
+                  : `<span class="tag-wrong">ERROR</span>`
+              }</div></div>`
+          )
+          .join("");
+        const summary = `<div class="modal-backdrop" id="modal-backdrop"><div class="modal" role="dialog" aria-modal="true" aria-label="Registro de respuestas"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;"><div><strong>Registro de sesión</strong><div style="color:var(--muted);font-size:0.92rem">${correctCount} correctas / ${total} intentos</div></div><div style="display:flex;gap:8px;"><button id="btn-export" class="icon-btn" title="Copiar registro">📋 Copiar</button><button id="btn-close-modal" class="icon-btn">✖</button></div></div><div class="reg-list">${
+          grouped ||
+          '<div style="color:var(--muted);margin-top:8px">Aún no hay registros.</div>'
+        }</div></div></div>`;
+        modalRoot.innerHTML = summary;
+        modalRoot.style.display = "block";
+        document.getElementById("btn-close-modal").onclick = closeModal;
+        document.getElementById("btn-export").onclick = copyRegistry;
+        document
+          .getElementById("modal-backdrop")
+          .addEventListener("click", (e) => {
+            if (e.target.id === "modal-backdrop") closeModal();
+          });
+      }
+      function closeModal() {
+        modalRoot.innerHTML = "";
+        modalRoot.style.display = "none";
+      }
+      function copyRegistry() {
+        if (!registry.length) return;
+        const lines = registry.map(
+          (r) =>
+            `${capitalize(r.word)}\tElegiste: ${r.chosen}\tCorrecta: ${
+              r.correct
+            }\t${r.ok ? "OK" : "ERR"}`
+        );
+        navigator.clipboard?.writeText(lines.join("\n")).then(
+          () => {
+            alert("Registro copiado al portapapeles");
+          },
+          () => {
+            alert("No se pudo copiar");
+          }
+        );
+      }
+
+      // Wiring
+      Object.entries(opts).forEach(([k, el]) => {
+        el.addEventListener("click", () => select(k, el));
+        el.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            select(k, el);
+          }
+        });
+      });
+      btnNext.addEventListener("click", loadNext);
+      btnRead.addEventListener("click", () => {
+        if (current) speak(current.word);
+      });
+      btnReset.addEventListener("click", () => {
+        resetPool();
+        loadNext();
+      });
+      btnRegister.addEventListener("click", openRegister);
+
+      // Init
+      resetPool();
+      loadNext();
+
+      // keyboard shortcut: ArrowRight => next
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") {
+          if (!btnNext.disabled) btnNext.click();
+        }
+      });
+
+      // responsive font tweak for very large screens
+      (function responsiveRoot() {
+        const htmlEl = document.documentElement;
+        function adjust() {
+          if (window.innerWidth > 1400) htmlEl.style.fontSize = "18px";
+          else htmlEl.style.fontSize = "";
+        }
+        window.addEventListener("resize", adjust);
+        adjust();
+      })();
+    </script>
+  </body>
+</html>
